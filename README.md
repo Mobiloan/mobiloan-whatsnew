@@ -1,143 +1,115 @@
 # 4.90 Release notes
 
-## 4.90.05 - Server-Checked OTPs, Payslips for XDS Credit Decisioning and Steadier Collections
+## 4.90.06 - Mobidoc Bank Statements, TFS Screening and Safer User Security
 
-_Released: 2026-11-25_
+_Released: 2026-11-30_
 
-Mobiloan **4.90.05** builds on **4.90.04** (28 October 2026). Below is what your branches, agents and administrators will notice — summarised for day-to-day use.
+Mobiloan **4.90.06** builds on **4.90.05** (25 November 2026). Below is what your branches, agents and administrators will notice — summarised for day-to-day use.
 
-**Before rollout:** every device must take the update — a device still on **4.90.04** is refused at loan signing and told to update to 4.90.05. If you use **XDS Credit Decisioning**, enter each branch's own login under **Setup → Branch → Credit Decisioning** (section **XDS Credit Decisioning**) and press **Save & Check Account**; a branch without its own login is not analysed. The Loan Insurance **Unlock setup** password has changed — your administrators have been given the new one. Staff OTPs now go by SMS, so check that every user's cellphone number is correct. After deploy, staff should fully close and reopen the app.
+**Before rollout:** every device must update to 4.90.06 — a device still on 4.90.05 is told to update before it can sign a loan. Administrators who approve payouts should tick the new **Bank statement fraud** right (under **Evaluation**) on the roles that approve payouts (see the Mobidoc item below). After deploy, staff should fully close and reopen the app.
 
 ### 🚀 New
 
-**One-time PINs issued and checked by Mobiloan's server.** Staff OTPs (Forgot Password, first login, Forgot SurePhrase, device authorisation, lock-out unlock and profile changes) and client OTPs (client cellphone check, loan acceptance and transaction approval) are now created, sent and checked by Mobiloan's server, never by the device. A code is 4 digits, works once, and expires after 5 minutes or 5 wrong tries — after that, press **Resend**. Staff codes go by SMS (a profile change can also use a voice call where your lender allows it); WhatsApp is no longer offered for staff codes. Client codes go by SMS or voice call, and by **WhatsApp** for the client cellphone check and loan acceptance where your **Authorized OTP platforms** include WhatsApp. A cellphone number can receive at most one code a minute and five an hour, and sending a code needs a connection.
+**Mobidoc Bank Statements.** Every bank account now has a **Mobidoc bank statements** option. It shows the client's Mobidoc send-to address (for example `ts@mobidoc.io`) and every statement the client has emailed, with Mobidoc's forensic verdict first: **Suspect · N flags** or **Clean · score**. Press the verdict to see each forgery flag in plain words, or print a one-page **Forensic report (PDF)**. Statements file themselves on the client as they arrive — no more pressing Check — and opening the screen checks for new ones. A password-protected statement is opened with the client's ID number so it can be checked too. A statement from a different bank than the account is listed and marked in red, and a PDF the client has already sent before is filed and marked **· Copy**. Imported statements are named with their verdict, for example _Bank: Email statement · Suspect (2 flags)_.
 
-**XDS Credit Decisioning now reads the client's payslip.** When a loan is analysed, Mobiloan sends the client's latest payslip (PDF preferred; a photo taken with the camera is also accepted) along with the bank statement, and the decision dialog shows a **Payroll** row with what was found. If the payslip was read as a different kind of document, the Payroll row says so. Each branch now holds its own XDS Credit Decisioning login, and a loan is analysed only with the login of the loan's own branch — a branch with no login is skipped without charge and the loan carries on.
+**Suspect statements raise a payout alert.** A loan whose latest bank statement Mobidoc calls suspect now raises the payout alert for bank statement fraud. Only roles with the new **Bank statement fraud** right (under **Evaluation**) can approve past it.
 
-**XDS Mettus bank statements.** Lenders on XDS Credit Decisioning can choose who reads bank statements under **Configuration → Integration → Bank statement analysis provider**: **Gathr** (unchanged) or **XDS Mettus**. With XDS Mettus, you upload the statement PDF on the Digital Bank Statements screen, Mettus reads it and saves the transactions on the client, and Credit Decisioning uses that result. If Mettus takes long, **Refresh** picks up the result later without uploading again.
+**Tools → TFS Screening.** Screen any individual against the TFS sanctions list on demand, and see the history of earlier screenings. Match notifications go to the **TFS Bulk Screening Notification Email** in Configuration, which has been set for every lender.
 
-**Settlement letters hold their quote.** While a settlement letter is active, **Balance Current** and **New Transaction** use the letter's quoted amount, less anything collected since the letter was issued, for a settlement date on or after the letter's date. Reprinting a letter recalculates it and replaces the old one, and a letter can't be printed when nothing is due. Letters printed before this update recalculate as before.
+**Payroll agreement clauses.** Payroll loans now carry the salary-deduction wording for BCEA section 34 (clause 2.2, with the employer's name filled in), deduction on termination of employment (clause 2.4) and limited employer disclosure (clause 2.5). They print only on payroll loans signed on this version; a loan signed before keeps its original wording when its PDF is recreated.
 
-**Client notes on the Collection Ticket.** Tap **Client notes** on a ticket to read the client's notes without leaving the ticket — pinned notes first (with their pin icon), then newest, with the date and time. **Edit notes** takes you to the client's notes and brings you back to the ticket.
+**See documents on preapproved applications (optional).** A new setting, **Configuration → Alert → Show documents on Requiring Approval and Preapproved applications**, lets staff view the client's documents on those applications. It is off until you tick it; nothing changes if you leave it.
 
-**An insurance intermediary company on policy documents.** Guardrisk, Bengil and Kepler insurance products can now name an **Insurance intermediary company** under Loan Insurance. When it is set, that company appears as the insurance broker / FAIS intermediary on new policy documents, while the credit provider stays the branch's company. Left empty, nothing changes.
+**Client Status on Collection Tickets.** The Collection Tickets table has a **Client Status** column showing the client's hold status (for example Management Hold).
 
-**DecisionX shows every decline reason.** When DecisionX returns more than one decline reason, the **Decision** on the dialog is underlined — tap it to see every reason in order. The Loan Menu summary shows how many reasons there are. DecisionX also tries once more by itself when Mobiloan's server has a brief hiccup, instead of stopping the run.
-
-**Report totals that make sense for percentages and averages.** The total row on reports now shows the overall percentage for percentage and rate columns (for example, total Not Due ÷ total book), the average for columns that already hold averages, and no total for phone, email, year, reference and label columns.
+**Report 44 shows the Originator.** _Complete list of all paid out loans with employer information_ has a new last column, **Originator**. Existing columns keep their place, so Google Sheet syncs are not disturbed.
 
 ***
 
 ### 🛠️ Improvements & Fixes
 
-- **Forgot Password** now takes you straight to setting a new password after one OTP, instead of asking for the password you had forgotten or for a second OTP.
-- A user code locked after too many wrong passwords now unlocks by itself 24 hours later (by the server's clock, so changing the phone's time does not help), or at once after a verified Forgot Password OTP. A locked user with no cellphone on record is told to ask an administrator.
-- **Loan Insurance → Unlock setup** is now checked by Mobiloan's server, so it needs a connection. A wrong password says "Password incorrect"; a dropped connection says so instead of blaming the password; more than 10 tries in 15 minutes are refused for a while.
-- A loan whose payout was requested is held from auto-expiry for 7 days from the latest payout request or bank bounce, and the branch's auto-expiry email lists the held loans. If a payout still arrives on an expired loan, the branch's failed-payout contacts get a **Payout Received on Expired Loan** email; the loan is not reinstated automatically.
-- Returning a loan to **Active** now reopens only the collection tickets its earlier account status closed, each at its own earlier status. Tickets closed by payment or by hand (Collected, Discounted, Cancelled) stay closed. **Early Settlement** and **Cooling Off** now close tickets as Collected.
-- Opening a Collection Ticket offline now shows one connection message and keeps the ticket on screen, instead of an error. Saving a ticket now stops while you are offline, instead of half-saving, and sending an SMS offline shows one message.
-- The cashbox reconciliation no longer starts a cash-up from an opening balance of R1.00 when it cannot see the last reconciliation (which then showed the whole float as Cash Over). If the last reconciliation can't be read, you see **Reconciliation Unavailable** and can retry.
-- Uploading a bank statement PDF to **Gathr** works again — every upload was being refused with "No bank statement PDF was selected".
-- **New Loan** no longer hangs on "Loading client profile.." — if part of the client profile fails to load, you're told to reload. A returning client with an active loan is no longer offered a first loan when the connection drops.
-- **New Loan** now blocks a client outside the category's age limits, and a declined or blocked credit enquiry disables Affordability.
-- On **Credit Enquiry**, changing the branch or category now picks the right bureau each time, instead of keeping XDS from the first branch. XDS consumer enquiries use the company's own XDS login; **Check XDS Account** under **Setup → Branch → Bureau** confirms it.
-- An evaluation request now reaches the evaluator you named: the loan appears in their **My Evaluations**.
-- Roles with Device or Users maintenance rights, or Configuration or Role setup rights, now always carry **Require secure password** and **Require device authorization**. Existing roles pick this up the next time they are saved.
-- **Payroll Remittance:** a remittance with no instalment rows can no longer be published, the totals row no longer opens a menu that crashed, and printed remittance links now use a short Mobiloan link.
-- **Reporting:** Result History lists every result for a report, newest first; reopening an older result no longer crashes on reports without status filters; the "Selected report currently displayed" check now works, so an unchanged report already on screen is not fetched again; and the screen says "DB synchronizes hourly" instead of a sync time it could not know.
-- Company reports can run across all branches for users with Company report rights, for unedited standard reports; other reports stay limited to the user's branches.
-- **SACRRA:** Upload Confirmation says "No SACRRA file has been generated for this SRN yet" instead of a database error, and File Download says "no file" only when the file is really missing.
-- Allps card-terminal (POS) amounts are now always sent in whole cents, as the terminal expects (an amount like R1 055.85 could otherwise be sent with a stray fraction of a cent).
-- A purchased report copy can now be deleted only by the user who created it.
-- Profit and Loss no longer fails for a VAT company with no Other Income.
-- Device Selection's remove options now read "Merge into other Device" / "Remove Device" (and "Remove User" / "Archive User" on the User screen).
-- Behind the scenes, lender logins and keys have moved out of the Configuration record into Mobiloan's server settings (Configuration → Integration no longer shows XDS or CDS logins), and your reporting database now repairs a missing column by itself instead of stalling.
+- **Forgot Password** works again for staff whose cellphone number is saved starting with 0. Previously the reset was refused at the last step.
+- Changing a user's **password, SurePhrase, cellphone, devices, role or status** now asks the person making the change to confirm their own password (or uses the OTP they just verified). An administrator's confirmation is remembered for 10 minutes. These changes are now checked and saved on the server, so they cannot be made any other way.
+- **Cancel Loan** goes through when the Amplifin mandate is stuck at PRECREATED after a failed cancel, instead of stopping at Mandate Cancel Pending. Mandates in any other live state still block the cancel.
+- **Voice-note signatures:** the server now checks that the operator has the voice authorisation right and that the uploaded file is real audio (up to 2 MB), whichever way the loan is saved. The Loan Menu shows the saved voice note.
+- **Insurance intermediary:** where policy documents name a separate insurance intermediary company, its FSP number no longer appears on the lender's line of the loan agreement. If the intermediary's details cannot be loaded, the policy documents are not produced, instead of naming the wrong company.
+- **Payout screen:** if the client's payment history cannot load, the screen says the payout amount is unavailable and blocks the payout, instead of showing RNaN. Deductions that did load are still listed.
+- **Client numbers:** a payout no longer gives a client an Allps client number that another client already holds; you are told to resolve the conflict first.
+- **Wallet commissions:** a commission is no longer marked paid (with a success email) when Allps reports an earlier commission with the same reference. It stays unpaid and is flagged as unconfirmed.
+- **Receipts with a discount** now split the discount and its VAT correctly. Older receipts are being corrected centrally; branches do not need to do anything.
+- **Reports 35, 119 and 69** no longer fail with SQL errors.
+- **New SQL reports** preselect every loan status, including Sold to third party. Edit SQL → Update on a custom report keeps its own template.
+- **Google Sheets report syncs** finish with their normal confirmation again, instead of an error after the sheet was already updated.
+- **Document validity:** a document type with no validity set now shows as **1 day (default)** in Setup, which is how it has always behaved at origination. Optional document types can now have a validity too.
+- **Web app applications:** bank statements that arrive after the client submits are linked to their open application. If a web app submit is not PIN-verified, the reply now says which documents were not saved, instead of reporting success.
+- **Web app setting:** lenders can require the applicant to capture a valid bank account before submitting (off by default).
+- **Affordability contract** shows the client's declared living expenses as Necessary expenses, not the minimum norms.
+- A **client whose branch was deleted** no longer crashes the client profile.
+- A **terms acceptance** that is not an image no longer stops the loan from saving.
+- **Company XDS logins** can be saved again from **Setup → Branch → Bureau**.
+- **Hyphen account verification** results are processed as soon as Hyphen replies.
+- **Behind the scenes:** connections to Sudonum, Gathr and GroupsRUS now go through Mobiloan's server, so their access keys are no longer held on devices; gateway traffic moved to Mobiloan's new gateway (Mobigate). No action is needed.
 
 ***
 
 ### ❓ Frequently asked questions
 
-#### Why does my device say "Please update Mobiloan" when I try to sign a loan?
+#### Why does the app tell staff to update before they can sign a loan?
 
-Devices still on **4.90.04** are refused at loan signing after this release. Update Mobiloan to
-**4.90.05**, then fully close and reopen the app.
+Every device must run 4.90.06. A device still on 4.90.05 saves user passwords and cellphones the old way, which the server no longer accepts, so it is stopped at loan signing and asked to update. Force-close and reopen the app (or log out and back in) to update.
 
-#### Why did my OTP come by SMS and not WhatsApp?
+#### Why does changing a user's password or cellphone ask for my own password?
 
-Staff OTPs (Forgot Password, first login, Forgot SurePhrase, device authorisation, lock-out unlock
-and profile changes) are now sent by Mobiloan's server by SMS. WhatsApp is no longer offered for
-staff codes. A profile change can also use a voice call where your lender allows it.
+Changes to a user's password, SurePhrase, cellphone, devices, role or status are now checked on the server before they are saved. The person making the change confirms their own password, or the OTP they have just verified is used. An administrator's confirmation is remembered for 10 minutes, so a batch of changes does not ask every time.
 
-#### Can clients still get their OTP on WhatsApp?
+#### A staff member could not finish Forgot Password last week. Is that fixed?
 
-Yes. For the client cellphone check and loan acceptance, the client can receive the code by
-WhatsApp when your **Authorized OTP platforms** include WhatsApp. SMS and voice call remain
-available. The server sends the code and checks it; the device never knows it.
+Yes. Staff whose cellphone number is saved starting with 0 were refused at the last step. That is fixed in 4.90.06; they can run Forgot Password again.
 
-#### My OTP says "invalid or expired". What now?
+#### Where do I find a client's emailed bank statements now?
 
-A code works once and expires after 5 minutes or 5 wrong tries. Press **Resend** to get a new one.
-A cellphone number can receive at most one code a minute and five an hour; if you hit that limit,
-the message tells you how many minutes to wait. Sending a code needs a connection.
+Open the client's **Bank accounts**, press the account and choose **Mobidoc bank statements**. The screen shows the address the client must email statements to, and every statement Mobidoc has received for that account. Statements file themselves on the client as they arrive, and opening the screen checks for new ones; **Check** and **Refresh table** are still there if you want them.
 
-#### I forgot my password. Do I still need my old one?
+#### What does "Suspect" mean? Does it stop the loan?
 
-No. **Forgot Password** → verify the OTP takes you straight to setting a new password. You are not
-asked for the old password, or for a second OTP.
+**Suspect** means Mobidoc found signs the statement was altered; press the verdict to see each flag in plain words. A suspect statement raises the bank statement fraud payout alert, so the payout needs someone whose role has the **Bank statement fraud** right (under **Evaluation**). **Clean** with a score means no forgery flags were found. The forensic report can be printed for the file.
 
-#### My user code is locked. How do I get back in?
+#### The client's statement is password-protected. What happens?
 
-The lock lifts by itself 24 hours after it was set, timed by Mobiloan's server, so changing the
-phone's clock does not lift it. A verified Forgot Password OTP clears it at once. If you have no
-cellphone number on record, ask your administrator.
+Mobidoc asks Mobiloan for the client's ID number and uses it as the password, then checks the statement and files it on the client. This works when exactly one client has the sender's email address on file and a valid South African ID number. Otherwise the statement waits at Mobidoc; ask the client to send an unprotected copy.
 
-#### Where do I enter our XDS Credit Decisioning login now?
+#### Why does a statement say "· Copy", or show two bank names in red?
 
-On each branch: **Setup → Branch → Credit Decisioning**, section **XDS Credit Decisioning**. Enter the
-username and password and press **Save & Check Account**. Mobiloan uses only the login of the loan's
-own branch.
+**· Copy** means the client has sent the same PDF before; both are kept so you can see it was sent again. Two bank names in red (for example _Capitec Bank ≠ First National Bank_) mean the statement is from a different bank than the account it was sent for, which is worth checking.
 
-#### What happens if a branch has no XDS Credit Decisioning login?
+#### Why was a voice note refused at Acceptance?
 
-The analysis is skipped for loans on that branch, with no XDS charge, and the loan carries on.
-Enter the branch's login to start analysing its loans.
+The server now checks every voice note: the operator needs the voice authorisation right on their role, and the file must be real audio of up to 2 MB. An empty or non-audio file, or an operator without the right, is refused.
 
-#### What is the Payroll row on the credit decision?
+#### How do staff see documents on Requiring Approval and Preapproved applications?
 
-XDS Credit Decisioning now sends the client's latest payslip (PDF preferred; a camera photo is also
-accepted) with the analysis. The **Payroll** row shows what was found. If the payslip was read as a
-different kind of document, the row says so.
+Tick **Configuration → Alert → Show documents on Requiring Approval and Preapproved applications**. The documents are view-only on those applications. If the setting stays off, the screen works as it always has.
 
-#### What is XDS Mettus?
+#### Setup shows a document type's validity as "1 day (default)". Should I change it?
 
-A second way to read bank statements for lenders on XDS Credit Decisioning, chosen under
-**Configuration → Integration → Bank statement analysis provider**. With XDS Mettus you upload the
-statement PDF on the Digital Bank Statements screen; with Gathr, nothing changes.
+Only if the document should be reused for longer. A blank validity has always meant 1 day at origination; Setup now says so. Set the number of days a document stays valid if you want an earlier upload to count on the next loan.
 
-#### Why won't Loan Insurance Unlock setup accept the old password?
+#### Who receives TFS screening match emails?
 
-The **Unlock setup** password has changed and is now checked by Mobiloan's server. Your
-administrators were given the new value. Unlocking needs a connection, and more than 10 tries in 15
-minutes are refused for a while.
+The address in **Configuration → TFS Bulk Screening Notification Email**. It has been set for every lender, from the company's Accounts Email Address where there was one; change it there if a different person should receive matches.
 
-#### Why does Balance Current show the settlement letter's amount?
+#### Which loans get the new payroll clauses?
 
-While a settlement letter is active, **Balance Current** and **New Transaction** use the letter's
-quote, less anything collected since it was issued, for a settlement date on or after the letter's
-date. Reprinting the letter recalculates it. Letters printed before this update recalculate as
-before.
+Payroll loans signed on 4.90.06. A loan signed before the update keeps its original wording, even when its PDF is recreated.
 
-#### Why wasn't this loan auto-expired?
+#### Why does the payout screen say "Payout unavailable"?
 
-A loan whose payout was requested is held from auto-expiry for 7 days from the latest payout request
-or bank bounce. The branch's auto-expiry email lists the held loans. After 7 days it expires as
-usual.
+The client's payment history could not be loaded, so Mobiloan cannot work out the payout amount and blocks the payout rather than show a wrong figure. Close and reopen the payout once the connection is back; the screen loads the history again.
 
-#### A loan went back to Active. Why did only some collection tickets reopen?
+#### Cancel Loan used to stop at "Mandate Cancel Pending". What changed?
 
-Only tickets that the earlier account status closed are reopened, each at its own earlier status.
-Tickets closed by payment or by hand (Collected, Discounted, Cancelled) stay closed.
+If the Amplifin mandate is still at PRECREATED (never activated), the loan now cancels. The PRECREATED mandate can stay at Amplifin until it is cleared there, but it cannot collect. A mandate in any other live state still blocks the cancel until it is cancelled at Amplifin.
 
 ***
 
-Branches need no install — the release is applied centrally. After deploy, force-close and reopen the app (or log out and back in) so the new sign-in and OTP screens load.
+Branches need no install — the release is applied centrally. After deploy, force-close and reopen the app (or log out and back in) so the new screens load.
