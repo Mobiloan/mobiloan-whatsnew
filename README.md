@@ -1,123 +1,139 @@
 # 4.90 Release notes
 
-## 4.90.03 - Prescribed Debt, Branch-Scoped Reports and the Official November SASSA Dates
+## 4.90.04 - Credit Decisioning, Voice Signatures and Third-Party Debt Sales
 
-_Released: 2026-10-07_
+_Released: 2026-10-28_
 
-Mobiloan **4.90.03** builds on **4.90.02** (30 September 2026) and includes the updates delivered through **18 October 2026**. Below is what your branches, agents and administrators will notice — summarised for day-to-day use.
+Mobiloan **4.90.04** builds on **4.90.03** (7 October 2026), and includes the updates delivered after it through 9 November 2026. Below is what your branches, agents and administrators will notice — summarised for day-to-day use.
 
-**Before rollout:** if you plan to use the new **Prescribed Debt Module**, first give the right people the two new role rights (**Role → Maintenance → Loan → Prescribed Debt Rights**), and on the day you switch it on, record any acknowledgements, summonses or judgments you already know about on old accounts before the nightly run. Your configured **Master User** should log out and log back in once after the update. After deploy, staff should fully close and reopen the app.
+**Before rollout:** a device still on an older app version is refused when it signs a loan and is told to update, so make sure every device takes the update. If you use Principa DecisionX or XDS Credit Decisioning, check **Configuration → Integration** and the matching switch on each role once your provider is switched on (see below). After deploy, staff should fully close and reopen the app.
 
 ### 🚀 New
 
-**Prescribed Debt management.** Mobiloan can now track when a loan's debt prescribes — three years after it fell due, or thirty years after a judgment, with the clock restarting on a payment, a written acknowledgement of debt or a summons served. Switch it on under **Setup → Configuration → Adverse → Prescribed Debt Module**. Once on, loans are assessed every night: a loan that has prescribed moves to the new final account status **Prescribed Debt**, its open collection tickets are cancelled, its debit orders are suspended and the credit bureau is told the debt has prescribed. No further collection happens on it — no payroll deduction, late settlement cost or Section 129 SMS or statement — and it cannot be handed over or written off. A user with **Mark loans as Prescribed Debt** can also close a loan as Prescribed Debt by hand under Close Loan; Mobiloan then suspends its debit orders straight away and tells you if any could not be suspended. A user with **Record prescribed debt interruptions** can record (and void, with a reason) evidence that interrupts prescription from the new **Prescribed Debt** button on the Loan Ledger; each record needs one evidence file and a note. With the module off, nothing changes.
+**One credit-decision setting: Principa DecisionX or XDS Credit Decisioning.** **Configuration → Integration** now has a single **Credit Decisioning** choice: **None**, **Principa DecisionX** or **XDS Credit Decisioning**, each showing only its own login details. Each role has one switch, shown as **Run Principa DecisionX** or **Run XDS Credit Decisioning** to match the company's choice; saving **None** switches it off on every role. When the switch is on, the decision runs when you **Request Evaluation**, **Approve Only** or **Payout Now** on the Acceptance screen (not on **Save Only**). **Payout Now** and **Approve Only** go through only on an **Approve**: a Refer, a Decline or a decision that could not run sends the loan for evaluation instead. On the evaluation step a Refer must be ticked **Refer reviewed** before **Next** is available. The Loan Menu shows the decision stored on the loan, and **View another** opens earlier runs. With XDS the amount can still change after **Save Only**, but not once XDS has decided, and a decided XDS loan is not run (or charged) again. A Principa Decline offers **Amend loan** again.
 
-**Reports only show the branches you are assigned to.** An operator assigned to some branches only can no longer pull customers from other branches through a report — whether by leaving the branch picker empty, picking a company, or using a custom SQL or designer report. The report screen now offers only your own companies and branches, and leaving the branch picker empty means all of *your* branches, not the whole instance. The standard branch pivot and age-analysis reports keep working for these operators, showing only their branches. A custom report Mobiloan cannot safely limit to your branches is refused with a clear message instead of being run in full. Super Users, the Master User, support devices and operators with no assigned branches are not limited.
+**Sign a loan with a voice recording.** On the origination Acceptance screen a loan can be voice-signed with a recorded Sudonum call, or by uploading a voice note from the client (audio, up to 2 MB). The recording is now kept on the loan — before this, voice-signed loans did not keep their recording. On the Loan Menu, **Voice acceptance** shows the call or note and lets an authorised user link a call or upload a note; a counter-offer clears it. Client Documents and the authorisation document's **Listen** link play either kind. Voice signing needs the **Call loan authorization** or **Call any number** voice call right. A note uploaded for one loan is never offered to sign another. At release every evaluator role was given **Loan authorised telephonically with voice recording** and **Loan required to be printed and hand signed** under **Authorise Active Loan Warnings**, so approvals carry on as before.
 
-**The official November 2026 SASSA dates.** SASSA has brought the November grant payments forward ahead of the 4 November election public holiday. Mobiloan now uses the official dates: **Older Persons on 30 October**, **Disability on 2 November** and **Children / Other on 3 November**, with the cycle's cut-off on **28 October**. 4 November is treated as a public holiday, so no debit is scheduled on it.
+**Third-Party Debt Sale.** **Tools → Third-Party Debt Sale** builds a request of loans being sold to a debt purchaser: search with filters, add loans one by one, or upload a CSV of loan numbers. Loans already sold or already in a pending pack are skipped, and settled, deceased, prescribed and zero-balance loans are refused. Requesting needs the **Request debt sold to third party** tool right, and a pack is approved by Mobiloan Support. Once approved, the loans are **Sold to Third Party**: permanently locked, collection tickets closed, settled at the sale price, and reported once in the monthly credit bureau file for the month the pack is approved.
 
-**Safer account verification when Hyphen is slow.** If a Hyphen account verification times out, its result is no longer lost: Mobiloan keeps the request waiting and fills in the bank's answer when it arrives. Instead of offering a Retry straight away, the app shows **Bank result not in yet** with **Wait for result** (no new request and no extra charge) or **Use Amplifin**, which only runs after a second **Charged twice** warning. Asking for a **New AVS-R** after a timeout also waits for the bank's result instead of sending — and paying for — a second Hyphen check.
+**Half-value split debit orders on different days.** A category can now allow **Two 50/50 split debit orders on alternate dates**. On payout, choose **Split dates - Two contracts, half value**: the first contract collects half on the instalment date, and you type the second contract's first debit date, which must fall after the instalment date and before the next instalment. Not available on SASSA categories.
+
+**Choose your own colours.** Tap your name on the main menu to open your profile, then **Appearance** to pick **Mobiloan Classic**, **Mobiloan Navy** or **Mobiloan Soft**. Your choice follows you at every login; the login screen itself stays Classic.
+
+**Automatically decline unaffordable online applications.** Under **Setup → Online Webapp → Preferences**, the **Auto Decline Rules** table lets you switch on three rules, checked against the figures the applicant declares: expenses meet or exceed income, amount outside the product's capital band, and declared surplus below a **Minimum Surplus (R)** you set. A matching application is saved as Declined with its reason, and the branch is not notified. **Send SMS On Auto Decline** controls whether the standard decline SMS can go out. All rules are off until you switch them on.
+
+**Stop a role from undoing cash-ups.** A new role right, **Prevent undo of cashbox reconciliation** (under **Advanced Transaction Ledger**), blocks that role from undoing a cashbox reconciliation.
 
 ***
 
 ### 🛠️ Improvements & Fixes
 
-- **Cash-up:** a reconciliation that selects no transactions is now refused while the cashbox has open transactions that were not on your screen, with the message to refresh first. If other users capture transactions for the cashbox while the cash-up screen is open, you are told the list has been updated and asked to review it. A cash-up that fails no longer undoes another device's completed cash-up on the same cashbox.
-- **Super User / Master User** can now assign any active role on **User → Access** without "You are not authorized to assign that role", and see every active role in Broadcast and the Users list. Other editors are still limited to the roles they are authorised for.
-- The configured **Master User** keeps that status after logging in: they can edit Roles again, and home shows **Master User** instead of **Super User**.
-- Choosing **Voice** for a device one-time PIN before logging in no longer crashes; Voice is not offered at that point, and SMS and WhatsApp work as before.
-- **Duplicate clients:** clients created from bank-statement uploads and WhatsApp documents are now protected against being created twice for the same person, as other new clients already were, and passport holders are guarded on their passport number everywhere. Correcting a client's ID or passport number to one that already belongs to another client is refused with "This ID or passport number is already reserved for another client.", and nothing is saved.
-- **Online applications** now always land on the right client: an application can no longer overwrite another client's details by naming the wrong client, a passport applicant is matched on their passport number, and an applicant who already has a loan in progress is refused however they are matched. A client's references are kept to that client, so two clients who name the same person no longer overwrite each other's reference details, and correcting a reference's number updates that reference instead of adding a second one.
-- **Client Ledger and Promissory:** after a debit-order mandate is cancelled and recreated, the loan now follows the active replacement instead of staying on the cancelled or invalid one. **Confirm Promissory** shows each mandate's live status (for example ACTIVE or INVALID), and choosing the loaded mandate links it to the loan. A mandate whose status is not yet known shows as unknown rather than ACTIVE.
-- On a **Dual Bank Account** split loan, **Mandate B** now also offers your reload-only debit-order methods.
-- **Affordability:** when an expired affordability is reset, the previous month's other expenses and detailed expenses are now cleared too, so they no longer carry into the new assessment. **Clear all** clears the detailed expenses, and **Fix variance** opens the detailed expenses that do not match, with plain labels.
-- Typing amounts such as **8.70** or **2087.70** on Origination Product and Loan Product Quotation no longer turns them into 8.69 or 2087.69.
-- **Documents** opened from an older loan now lists that loan's documents, instead of showing **Latest loan documents (0)** on clients with many newer documents.
-- Device enrolment links no longer fail with "must have required property domain".
-- Loan payout and write-off SMSes no longer fail when a branch's SMS number was saved in the local 0… format; numbers saved on the Sudonum setup screen are now stored in the international format.
-- The nightly run that handles prescribed debt, Section 129 SMSes, handovers, write-offs and bad debt no longer fails at the start and skips the night.
-- The daily auto-expiry run no longer stops for the whole company when one branch's debit-order link cannot be read; that loan's cancel is skipped and the rest are expired.
-- **Fetch Missing Payments** no longer ends in an error when every payment it finds is already saved.
-- **Payroll Remittance → Batch Receipt** no longer shows a technical error after the receipts have saved.
-- **Call help desk** on the Support Desk now shows the full support number (**0600662402**) instead of a cut-off one, and calls and **Message us on WhatsApp** now use the same Mobiloan support number.
-- **GroupsRUS** products: running **Get Rules** no longer clears a concurrent voluntary life setting, so voluntary funeral cover is no longer blocked on top-ups and second loans.
-- Gathr account verifications get their **Sequence ID** again, and a verification is still saved when its number cannot be allocated, so it is not paid for twice.
-- On lenders that use the shared Mobiloan WhatsApp number, the WhatsApp document-upload link and QR code now end with a tag naming your lender, so documents can later be shown only to the lender that asked for them. Custom WhatsApp numbers are unchanged.
-- The My Mobiloan hosting fee is no longer billed twice.
-- Behind the scenes: connections to SMS, voice, bank-statement, credit bureau and account-verification providers were reworked, and sensitive values are kept out of system logs. If SMS, voice calls or bank statements stop working after the update, ask Mobiloan support to check your integration settings.
+- **Signed loans keep the rate they were signed at.** Late interest, agreement reprints, the voice script and the repayment schedule heading now use the loan's own rate, even if the loan product's rate changes later.
+- **Principa DecisionX** now sees a client's pending payout deductions (reversed ones excluded), and an OTP bypass without a PIN is no longer counted as a passed OTP. The result shows Principa's **Execution id**. Saving XDS Credit Decisioning settings needs a username and a password (leaving the password blank keeps the one already saved).
+- On Credit Enquiry, a system loan that has been settled no longer comes back as open, and the client's previous loans list refreshes after you return from the Loan Menu.
+- Payouts with a pending deduction, commission saves and pay-nows, undoing a commission payment, and loan cancel or reverse no longer fail with "N of M not confirmed"; money is only sent once the save has fully confirmed.
+- **Loan cancel and mandates:** if Amplifin has not confirmed that a mandate is cancelled, the loan is no longer cancelled while the mandate is still active. You see **Mandate Cancel Pending** naming the mandate. Mobiloan keeps retrying the cancel and emails the branch if it still cannot be confirmed. A loan at a branch with no Allps setup can now be cancelled when nothing was sent to Allps; if a mandate is on record you are told why it is blocked.
+- **SASSA DebiCheck (ACOL/PREC)** months now close at **13:00 one business day before each grant's own payout day**, instead of all grants closing on the Older Persons date. A closed month is blocked rather than the debit date being moved. On SEFT, a closed month gives an **Adjust Loan** option. SEFT mandates for a grant paid at the end of the previous month (for example November Older Persons on 30 October) now carry the right month, and **Recreate agreement** no longer loops.
+- Signing no longer leaves out a client number the client already has, so a mandate is never sent without one; if a number is still missing you see "Client number missing". Amplifin's invalid-first-name reply now shows its own message instead of the workstation dialog.
+- An inter-branch payout now moves the client to the paying-out branch for good, so the Feza wallet uses the right Amplifin branch.
+- Commission paid to an eWallet through the cashbox recon no longer pays under the wrong Allps client number; a wallet that cannot be found now fails with Amplifin's own reason. A refund email now says plainly when a refund was **not** paid and must be actioned by the branch.
+- Branch Allps dropdowns (Amplifin, Default Profile, Master Profile) no longer list remote terminal profiles; they stay under Link remote terminals.
+- **Bank statement PDF upload** to Gathr is available again; each upload is kept as its own statement and a statement Gathr cannot read says so. **Receive as email attachment** no longer crashes for a client new to Gathr.
+- Marking a loan **Prescribed Debt** before its prescription date now asks you to confirm (**Early Prescribed Debt Mark**), because the credit bureau status date will be today.
+- Credit bureau files: a Handed Over or Written Off loan that is later settled is now reported as closed without a manual resubmit, records past the three-year retention period are skipped, and a record missing a forename, surname, date of birth or ID is flagged instead of sent.
+- New Loan Transaction: **Instalment Refund** now shows **Payout Amount Adjustment** instead of Payout Deduction, and the SMS names the method.
+- Reports: a Standard SMR or VAT report for one branch now covers only that branch, not the whole group. Form 39 for a company with no branches shows "Company … has no branches" instead of a database error. A saved report you run again now notifies you each time it finishes. Only the operator who created a custom report sees **Delete report**. Google Sheets sync works again and shows **Sync queued** while it runs in the background.
+- Collection ticket filters, sorting and search are kept when you return from a ticket.
+- Setup: moving a user to another role under **Roles → Users** no longer leaves them with no role; a user with no role shows **None**. Category setup no longer accepts negative loan limits, and a failed category save shows the real reason instead of "02 is not a valid enum value". The Configuration sidebar's **Commission** label is no longer cut off. Opening a paydate group with a blank tracking date no longer fails, and saving needs both dates for a month. An employer without a reference no longer shows "(null)".
+- Screens that crashed now open: Client Ledger's loan row to Loan Ledger, **Tools → Data Export**, and the cashbox recon with no active branch (it now asks you to select one). Client Documents for a client with no loan lists every document. The address picker shows **Map Unavailable** instead of a blank map when maps are not set up.
+- Saving a passport-only client no longer fails because another client holds the same generated ID. Mobiloan Support, master and Super User can recreate a loan agreement PDF past the affordability check. In Origination, opening another branch's in-progress loan is checked against your branch access, as Resume already was.
+- Documents a client sends on WhatsApp are now saved to the client, and are no longer lost when a check is slow. Call history now keeps calls Sudonum did not charge for, and **Update Sudonums** works after the number list failed to load.
+- Email addresses with a plus sign (for example name+loans@gmail.com) are now accepted. The email screen's Alt+T and Alt+C shortcuts no longer stay active after you leave it. Statement links sent to clients are now signed and stay valid for 90 days. The Terms of Use wording is corrected, and the King Price funeral policy now names Wilkinson Insurance Brokers as intermediary.
+- Behind the scenes: tighter security (identity numbers and credentials kept out of logs, secrets moved out of the code, ownership checks on data changes), a move of the Mobiloan database to a new host, random identifiers for new clients and agents, and fixes so the reporting-database sync and bulk compliance screening no longer stop on large or unusual data.
 
 ***
 
 ### ❓ Frequently asked questions
 
-#### Does the Prescribed Debt Module change anything if we do not switch it on?
+#### Why is a device being told to update when it signs a loan?
 
-No. With **Setup → Configuration → Adverse → Prescribed Debt Module** off, loans are not assessed
-for prescribed debt and nothing changes.
+Signing checks the app version. A device on an older version than 4.90.04 is refused at sign and
+told to update. Update the app, then sign again.
 
-#### What happens to a loan once it becomes Prescribed Debt?
+#### How do we switch on Principa DecisionX or XDS Credit Decisioning?
 
-All collection stops. Its open collection tickets are cancelled, its debit orders are suspended,
-and there is no payroll deduction, late settlement cost or Section 129 SMS or statement. The credit
-bureau is told the debt has prescribed. Prescribed Debt is a final status: a later receipt does not
-turn it into Fully Paid, the loan is not reopened, and it cannot be handed over or written off.
+Choose the provider under **Configuration → Integration → Credit Decisioning** and enter its login
+details. Then, on each role whose loans should run it, switch on **Run Principa DecisionX** or
+**Run XDS Credit Decisioning**. Choosing **None** switches that role setting off on every role.
 
-#### What should we do before switching the module on?
+#### Does Save Only run a credit decision?
 
-Give the right users the role rights under **Role → Maintenance → Loan → Prescribed Debt Rights**.
-The first assessment runs overnight after you switch on, so the same day open each loan where you
-hold evidence of an acknowledgement of debt, a summons served or a judgment, and record it from the
-**Prescribed Debt** button on the Loan Ledger. Payments are counted automatically. Section 129
-notices, debit order attempts, calls and verbal promises do not interrupt prescription.
+No. The decision runs on **Request Evaluation**, **Approve Only** and **Payout Now**. With XDS, a
+loan saved with **Save Only** can still have its amount changed until XDS has run.
 
-#### Can a recorded interruption be deleted?
+#### What happens to Payout Now when the decision is Refer or Decline?
 
-No. Each record needs one evidence file and a note. A record made in error can be voided with a
-reason, but not deleted.
+The payout does not go ahead. **Payout Now** and **Approve Only** need an **Approve**. A Refer, a
+Decline, or a decision that could not run sends the loan for evaluation. On the evaluation step,
+tick **Refer reviewed** before **Next** becomes available.
 
-#### Why can't I see all branches in a report any more?
+#### Will XDS charge us twice if we run it again?
 
-If your user is assigned to certain branches only, reports now return only those branches. Leaving
-the branch picker empty means all of your own branches. Super Users, the Master User, support
-devices and users with no assigned branches still see every branch.
+No. A loan that XDS has already decided is not run again. A new analysis would need a new
+application.
 
-#### Why was my custom report refused?
+#### Can we sign a loan with a voice note instead of a call?
 
-Mobiloan could not safely limit that report to your branches, so it refused it with a message
-rather than run it across the whole instance. Standard branch pivot and age-analysis reports still
-run, limited to your branches.
+Yes. On the Acceptance screen you can voice-sign with a recorded Sudonum call or upload a voice
+note from the client (audio, up to 2 MB). The user needs the **Call loan authorization** or **Call
+any number** voice call right. A note uploaded for one loan is never offered for another loan.
 
-#### Which SASSA dates apply in November 2026?
+#### Where do I see or change a loan's voice recording later?
 
-Older Persons on **30 October**, Disability on **2 November** and Children / Other on
-**3 November**, as published by SASSA. 4 November (election day) is a public holiday and no debit
-is scheduled on it.
+On the Loan Menu, open **Voice acceptance**. An authorised user can link a call or upload a note
+there; each replaces the other. Client Documents and the authorisation document's **Listen** link
+play it too.
 
-#### What does "Bank result not in yet" mean on account verification?
+#### Who can sell loans to a debt purchaser?
 
-Hyphen is still busy with the check and the bank has not answered yet. Choose **Wait for result**
-to keep waiting at no extra charge. **Use Amplifin** starts a new check, but Hyphen still charges
-for the one it is busy with, so you are charged twice.
+A user with the **Request debt sold to third party** tool right builds the request under **Tools →
+Third-Party Debt Sale**. Mobiloan Support approves the pack. Settled, deceased, prescribed and
+zero-balance loans cannot be included.
 
-#### Why was my cash-up refused?
+#### Can a sold loan be reversed?
 
-Open transactions were captured for the cashbox on another device and were not on your screen, or
-the cashbox was already reconciled elsewhere. Refresh the cash-up screen, review the updated list and reconcile again.
+No. Once a pack is approved, **Sold to Third Party** is permanent: the loan is locked, its
+collection tickets are closed and it is settled at the sale price. It is reported once, in the
+monthly credit bureau file for the month the pack is approved.
 
-#### Why can't I save a corrected ID or passport number?
+#### How do I collect a split debit order on two different days?
 
-The number is already reserved for another client, so Mobiloan refuses the change and saves
-nothing.
+The category must allow **Two 50/50 split debit orders on alternate dates**. On payout, choose
+**Split dates - Two contracts, half value**, then type the second contract's first debit date. It
+must be after the instalment date and before the next instalment. This is not available on SASSA
+categories.
 
-#### Our Master User still shows as Super User. What should they do?
+#### Why can I no longer pick a SASSA instalment month?
 
-Log out and log back in once after the update. Login then keeps the Master status, and the Master
-can edit Roles again.
+For SASSA DebiCheck (ACOL/PREC), a month now closes at 13:00 one business day before that grant's
+own payout day. A closed month is blocked; choose the next open month.
 
-#### SMS, voice calls or bank statements stopped working after the update. What now?
+#### Why can't I cancel this loan?
 
-Ask Mobiloan support to check your integration settings. These are confirmed by Mobiloan support
-after the update, and a missing value stops that service until it is entered.
+If Amplifin has not confirmed that a mandate on the loan is cancelled, you see **Mandate Cancel
+Pending** naming the mandate. The loan is not cancelled while the mandate is still active. Wait a
+few minutes and try again; Mobiloan keeps retrying, and emails the branch if the cancel still
+cannot be confirmed.
+
+#### How do I change the app's colours?
+
+Tap your name on the main menu to open your profile, then choose **Appearance**: **Mobiloan
+Classic**, **Mobiloan Navy** or **Mobiloan Soft**. It applies each time you log in.
+
+#### Can we stop staff from undoing a cash-up?
+
+Yes. Give their role **Prevent undo of cashbox reconciliation**, under **Advanced Transaction
+Ledger** in the role's rights.
 
 ***
 
